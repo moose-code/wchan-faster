@@ -1,0 +1,234 @@
+# Unified account entity per address
+type Account {
+  id: ID!
+  # Token balances
+  wchanBalance: BigInt!
+  bnkrwBalance: BigInt!
+  vaultShareBalance: BigInt!
+  # Running totals
+  totalWchanWrapped: BigInt!
+  totalWchanUnwrapped: BigInt!
+  totalVaultDeposited: BigInt!
+  totalVaultWithdrawn: BigInt!
+  totalRewardsClaimed: BigInt!
+  totalPenaltiesPaid: BigInt!
+  # Delegation (ERC20Votes)
+  delegateTo_id: String
+  votingPower: BigInt!
+  # Reverse lookups
+  wchanTransfersSent: [WchanTransfer!]! @derivedFrom(field: "from")
+  wchanTransfersReceived: [WchanTransfer!]! @derivedFrom(field: "to")
+  bnkrwTransfersSent: [BnkrwTransfer!]! @derivedFrom(field: "from")
+  bnkrwTransfersReceived: [BnkrwTransfer!]! @derivedFrom(field: "to")
+  vaultShareTransfersSent: [VaultShareTransfer!]! @derivedFrom(field: "from")
+  vaultShareTransfersReceived: [VaultShareTransfer!]! @derivedFrom(field: "to")
+  wchanApprovals: [WchanApproval!]! @derivedFrom(field: "owner")
+  bnkrwApprovals: [BnkrwApproval!]! @derivedFrom(field: "owner")
+  vaultApprovals: [VaultApprovalEntity!]! @derivedFrom(field: "owner")
+  wrapEvents: [WrapEvent!]! @derivedFrom(field: "sender")
+  unwrapEvents: [UnwrapEvent!]! @derivedFrom(field: "sender")
+  vaultDeposits: [VaultDeposit!]! @derivedFrom(field: "owner")
+  vaultWithdrawals: [VaultWithdrawal!]! @derivedFrom(field: "owner")
+  rewardClaims: [RewardClaim!]! @derivedFrom(field: "account")
+  earlyWithdrawPenalties: [EarlyWithdrawPenaltyEvent!]! @derivedFrom(field: "owner")
+  delegationChanges: [DelegationChange!]! @derivedFrom(field: "delegator")
+  delegateVotesChanges: [DelegateVotesChange!]! @derivedFrom(field: "delegate")
+}
+
+# --- WCHAN Token Events ---
+
+type WchanTransfer {
+  id: ID!
+  from: Account!
+  to: Account!
+  value: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type WchanApproval {
+  id: ID!
+  owner: Account!
+  spender: Account!
+  amount: BigInt!
+}
+
+type WrapEvent {
+  id: ID!
+  sender: Account!
+  amount: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type UnwrapEvent {
+  id: ID!
+  sender: Account!
+  amount: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type DelegationChange {
+  id: ID!
+  delegator: Account!
+  fromDelegate: Account!
+  toDelegate: Account!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type DelegateVotesChange {
+  id: ID!
+  delegate: Account!
+  previousBalance: BigInt!
+  newBalance: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type AuthorizationUsedEvent {
+  id: ID!
+  authorizer: Account!
+  nonce: String!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type AuthorizationCanceledEvent {
+  id: ID!
+  authorizer: Account!
+  nonce: String!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+# --- BNKRW Token Events ---
+
+type BnkrwTransfer {
+  id: ID!
+  from: Account!
+  to: Account!
+  value: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type BnkrwApproval {
+  id: ID!
+  owner: Account!
+  spender: Account!
+  amount: BigInt!
+}
+
+# --- WCHANVault Events ---
+
+type VaultDeposit {
+  id: ID!
+  sender: Account!
+  owner: Account!
+  assets: BigInt!
+  shares: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type VaultWithdrawal {
+  id: ID!
+  sender: Account!
+  receiver: Account!
+  owner: Account!
+  assets: BigInt!
+  shares: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type RewardClaim {
+  id: ID!
+  account: Account!
+  amount: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type EarlyWithdrawPenaltyEvent {
+  id: ID!
+  owner: Account!
+  penaltyAmount: BigInt!
+  burnedAmount: BigInt!
+  retainedAmount: BigInt!
+  totalAssets: BigInt!
+  totalShares: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type VaultDonation {
+  id: ID!
+  sender: Account!
+  amount: BigInt!
+  totalAssets: BigInt!
+  totalShares: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type VaultRewardDonation {
+  id: ID!
+  sender: Account!
+  amount: BigInt!
+  totalAssets: BigInt!
+  totalShares: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type VaultShareTransfer {
+  id: ID!
+  from: Account!
+  to: Account!
+  value: BigInt!
+  blockNumber: BigInt! @index
+  blockTimestamp: BigInt!
+  transactionHash: String! @index
+}
+
+type VaultApprovalEntity {
+  id: ID!
+  owner: Account!
+  spender: Account!
+  amount: BigInt!
+}
+
+# --- Vault State Singleton ---
+
+type VaultState {
+  id: ID!
+  totalAssets: BigInt!
+  totalShares: BigInt!
+  totalDeposited: BigInt!
+  totalWithdrawn: BigInt!
+  totalRewardsClaimed: BigInt!
+  totalPenalties: BigInt!
+  totalBurned: BigInt!
+  totalDonated: BigInt!
+  totalRewardDonated: BigInt!
+  depositCount: BigInt!
+  withdrawalCount: BigInt!
+  lastUpdatedBlock: BigInt!
+}

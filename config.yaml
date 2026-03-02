@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=./node_modules/envio/evm.schema.json
+name: wchan-indexer
+description: WalletChan ($WCHAN) Protocol Indexer
+field_selection:
+  transaction_fields:
+    - hash
+contracts:
+  - name: WCHAN
+    events:
+      - event: "Transfer(address indexed from, address indexed to, uint256 value)"
+      - event: "Approval(address indexed owner, address indexed spender, uint256 value)"
+      - event: "Wrap(address indexed sender, uint256 amount)"
+      - event: "UnWrap(address indexed sender, uint256 amount)"
+      - event: "DelegateChanged(address indexed delegator, address indexed fromDelegate, address indexed toDelegate)"
+      - event: "DelegateVotesChanged(address indexed delegate, uint256 previousBalance, uint256 newBalance)"
+      - event: "AuthorizationUsed(address indexed authorizer, bytes32 indexed nonce)"
+      - event: "AuthorizationCanceled(address indexed authorizer, bytes32 indexed nonce)"
+  - name: BNKRW
+    events:
+      - event: "Transfer(address indexed from, address indexed to, uint256 value)"
+      - event: "Approval(address indexed owner, address indexed spender, uint256 value)"
+  - name: WCHANVault
+    events:
+      - event: "Deposit(address indexed sender, address indexed owner, uint256 assets, uint256 shares)"
+      - event: "Withdraw(address indexed sender, address indexed receiver, address indexed owner, uint256 assets, uint256 shares)"
+      - event: "RewardsClaimed(address indexed account, uint256 amount)"
+      - event: "EarlyWithdrawPenalty(address indexed owner, uint256 penaltyAmount, uint256 burnedAmount, uint256 retainedAmount, uint256 totalAssets, uint256 totalShares)"
+      - event: "Donate(address indexed sender, uint256 amount, uint256 totalAssets, uint256 totalShares)"
+      - event: "DonateReward(address indexed sender, uint256 amount, uint256 totalAssets, uint256 totalShares)"
+      - event: "Transfer(address indexed from, address indexed to, uint256 value)"
+        name: VaultTransfer
+      - event: "Approval(address indexed owner, address indexed spender, uint256 value)"
+        name: VaultApproval
+chains:
+  - id: 8453
+    start_block: 0
+    contracts:
+      - name: WCHAN
+        address: 0xBa5ED0000e1CA9136a695f0a848012A16008B032
+      - name: BNKRW
+        address: 0xf48bc234855ab08ab2ec0cfaaeb2a80d065a3b07
+      - name: WCHANVault
+        address: 0x3F5ac2c27BBf08522Bc1F5C92237E137356A8AC8
